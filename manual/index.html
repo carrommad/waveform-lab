@@ -196,11 +196,15 @@
       document.getElementById("modal-backdrop").classList.remove("open");
     }
 
-    function render(pageId, pushHash = true) {
-      const page = MENUS[pageId] || MENUS["synth_hub"];
+    function render(pageId, pushHistory = true) {
+      const resolvedId = MENUS[pageId] ? pageId : "synth_hub";
+      const page = MENUS[resolvedId];
       if (!page) return;
-      currentPage = pageId;
-      if (pushHash) history.replaceState(null, "", "#" + pageId);
+      const prevPage = currentPage;
+      currentPage = resolvedId;
+      if (pushHistory && resolvedId !== prevPage) {
+        history.pushState({ pageId: resolvedId }, "", "#" + resolvedId);
+      }
 
       document.getElementById("page-title").innerHTML = page.title;
       const box = document.getElementById("btn-container");
@@ -222,7 +226,7 @@
         b.textContent = it.label;
         b.onclick = () => {
           if (it.popup) showPopup(it.popup);
-          else if (it.goto) render(it.goto);
+          else if (it.goto) render(it.goto, true);
         };
         return b;
       };
@@ -245,18 +249,63 @@
         const backBtn = document.createElement("button");
         backBtn.className = "tg-btn back";
         backBtn.textContent = page.back_label || "🔙 Back";
-        backBtn.onclick = () => render(page.back);
+        backBtn.onclick = () => render(page.back, true);
         backBox.appendChild(backBtn);
       }
     }
 
-    fetch("./menus.json")
-      .then((r) => r.json())
-      .then((data) => {
-        MENUS = data;
-        const hash = (location.hash || "").replace(/^#/, "");
-        render(MENUS[hash] ? hash : "synth_hub", false);
-      });
+    function showLoadError() {
+      document.getElementById("page-title").textContent = "⚠️ Offline / Load Error";
+      const box = document.getElementById("btn-container");
+      box.className = "grid-1";
+      box.innerHTML = "";
+      document.getElementById("bottom-rows-container").innerHTML = "";
+      document.getElementById("back-container").innerHTML = "";
+
+      const msg = document.createElement("div");
+      msg.style.cssText = "background: var(--card); border: 1px solid var(--btn-border); border-radius: 13px; padding: 18px; color: var(--muted); font-size: 16px; line-height: 1.5;";
+      msg.textContent = "Could not load the Synth Station guide (offline or unreachable). Check your connection and tap Retry.";
+
+      const retryBtn = document.createElement("button");
+      retryBtn.className = "tg-btn";
+      retryBtn.style.justifyContent = "center";
+      retryBtn.textContent = "🔄 Retry";
+      retryBtn.onclick = loadMenus;
+
+      box.appendChild(msg);
+      box.appendChild(retryBtn);
+    }
+
+    function loadMenus() {
+      fetch("./menus.json")
+        .then((r) => {
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          return r.json();
+        })
+        .then((data) => {
+          MENUS = data;
+          const hash = (location.hash || "").replace(/^#/, "");
+          const initialPage = MENUS[hash] ? hash : "synth_hub";
+          history.replaceState({ pageId: initialPage }, "", "#" + initialPage);
+          render(initialPage, false);
+        })
+        .catch((err) => {
+          console.error("Failed to load menus.json:", err);
+          showLoadError();
+        });
+    }
+
+    loadMenus();
+
+    window.addEventListener("popstate", (e) => {
+      closeModal();
+      const stateId = e.state && e.state.pageId;
+      const hash = (location.hash || "").replace(/^#/, "");
+      const target = (stateId && MENUS[stateId]) ? stateId : (MENUS[hash] ? hash : "synth_hub");
+      if (MENUS[target] && target !== currentPage) {
+        render(target, false);
+      }
+    });
 
     window.addEventListener("hashchange", () => {
       const hash = (location.hash || "").replace(/^#/, "");

@@ -33,7 +33,6 @@ let filterWhineOn = localStorage.getItem('waveform_filter_whine') === 'true';
 if (filterWhineToggle) filterWhineToggle.checked = filterWhineOn;
 if (filterWhineState) filterWhineState.textContent = filterWhineOn ? 'On' : 'Off';
 
-let currentWhineFreq = 7850;
 const inputGain = document.getElementById('inputGain');
 const gainVal = document.getElementById('gainVal');
 
@@ -103,10 +102,13 @@ const camera3D = {
   lastMouseY: 0
 };
 
-// Circular history buffer for 3D waterfall: 180 persistent background slices
+// Pre-allocated circular ring buffer for 3D waterfall: 180 persistent background slices
 const WATERFALL_SLICES = 180;
+const WATERFALL_BINS = 64;
 let waterfallFrameCount = 0;
-let waterfallHistory = [];
+const waterfallRing = Array.from({ length: WATERFALL_SLICES }, () => new Float32Array(WATERFALL_BINS));
+let waterfallHead = 0;
+let waterfallCount = 0;
 
 const NOTE_STRINGS = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
 
@@ -115,31 +117,50 @@ function noteFromPitch(frequency) {
   return Math.round(noteNum) + 69;
 }
 
-// Pitch detection: normalized autocorrelation with confidence gating.
+// Pitch detection: normalized autocorrelation with downsampling & buffer reuse.
 // Returns -1 when the signal is too quiet or not clearly periodic (e.g. noise).
 const PITCH_WINDOW = 4096;     // samples analysed (enough for ~30 Hz periods)
 const PITCH_MIN_RMS = 0.003;   // ~ -50 dBFS
 const PITCH_MIN_CLARITY = 0.78; // 0..1, periodicity confidence (adapted for rich synth harmonics)
 const PITCH_MIN_HZ = 30;
 const PITCH_MAX_HZ = 4000;
+let acDownBuf = new Float32Array(1024);
+let acNsdfBuf = new Float32Array(512);
 
 function autoCorrelate(fullBuf, sampleRate) {
-  const buf = fullBuf.length > PITCH_WINDOW ? fullBuf.subarray(fullBuf.length - PITCH_WINDOW) : fullBuf;
-  const SIZE = buf.length;
+  const rawBuf = fullBuf.length > PITCH_WINDOW ? fullBuf.subarray(fullBuf.length - PITCH_WINDOW) : fullBuf;
+  const rawLen = rawBuf.length;
 
+  // Boxcar downsample 4x (>=44.1 kHz) or 2x to reduce O(N^2) cost by ~15x while acting as anti-alias filter
+  const decimate = sampleRate >= 44100 ? 4 : 2;
+  const SIZE = Math.floor(rawLen / decimate);
+  if (SIZE < 32) return -1;
+  if (acDownBuf.length < SIZE) acDownBuf = new Float32Array(SIZE);
+
+  const invDec = 1 / decimate;
   let energy = 0;
-  for (let i = 0; i < SIZE; i++) energy += buf[i] * buf[i];
+  for (let i = 0; i < SIZE; i++) {
+    let sum = 0;
+    const base = i * decimate;
+    for (let k = 0; k < decimate; k++) sum += rawBuf[base + k];
+    const s = sum * invDec;
+    acDownBuf[i] = s;
+    energy += s * s;
+  }
   if (Math.sqrt(energy / SIZE) < PITCH_MIN_RMS) return -1;
 
-  const minLag = Math.max(2, Math.floor(sampleRate / PITCH_MAX_HZ));
-  const maxLag = Math.min(SIZE - 2, Math.ceil(sampleRate / PITCH_MIN_HZ));
-  const nsdf = new Float32Array(maxLag + 2);
+  const effRate = sampleRate / decimate;
+  const minLag = Math.max(2, Math.floor(effRate / PITCH_MAX_HZ));
+  const maxLag = Math.min(SIZE - 2, Math.ceil(effRate / PITCH_MIN_HZ));
+  if (acNsdfBuf.length < maxLag + 2) acNsdfBuf = new Float32Array(maxLag + 2);
+  const nsdf = acNsdfBuf;
 
   // Normalized square difference function (McLeod): 1 = perfectly periodic
   for (let lag = minLag; lag <= maxLag + 1; lag++) {
     let acf = 0, m = 0;
-    for (let j = 0; j < SIZE - lag; j++) {
-      const a = buf[j], b = buf[j + lag];
+    const limit = SIZE - lag;
+    for (let j = 0; j < limit; j++) {
+      const a = acDownBuf[j], b = acDownBuf[j + lag];
       acf += a * b;
       m += a * a + b * b;
     }
@@ -167,7 +188,7 @@ function autoCorrelate(fullBuf, sampleRate) {
   let period = T0;
   if (a) period = T0 - b / (2 * a);
 
-  return sampleRate / period;
+  return effRate / period;
 }
 
 const STORAGE_DEVICE_KEY = 'roland_s1_selected_device';
@@ -385,25 +406,25 @@ async function startAudio() {
     notchFilter1 = audioCtx.createBiquadFilter();
     notchFilter1.type = 'notch';
     notchFilter1.frequency.value = 15625;
-    notchFilter1.Q.value = 12.0;
+    notchFilter1.Q.value = 20.0;
 
     // 3. High-Q Notch at ~1.5 kHz (sub-harmonic packet beat)
     notchFilter2 = audioCtx.createBiquadFilter();
     notchFilter2.type = 'notch';
     notchFilter2.frequency.value = 1500;
-    notchFilter2.Q.value = 12.0;
+    notchFilter2.Q.value = 20.0;
 
     // 4. High-Q Notch at ~6.47 kHz (switching whistle)
     notchFilter3 = audioCtx.createBiquadFilter();
     notchFilter3.type = 'notch';
     notchFilter3.frequency.value = 6470;
-    notchFilter3.Q.value = 10.0;
+    notchFilter3.Q.value = 18.0;
 
     // 5. High-Q Notch at ~12.94 kHz (switching whistle 2nd harmonic)
     notchFilter4 = audioCtx.createBiquadFilter();
     notchFilter4.type = 'notch';
     notchFilter4.frequency.value = 12940;
-    notchFilter4.Q.value = 10.0;
+    notchFilter4.Q.value = 18.0;
 
     // Apply or bypass whine filter (all destination nodes are now ready)
     updateWhineFilterRouting();
@@ -421,6 +442,14 @@ async function startAudio() {
     // After permission is granted, populate devices to get full hardware labels
     populateDevices();
   } catch (err) {
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+      stream = null;
+    }
+    if (audioCtx) {
+      try { audioCtx.close(); } catch (_) {}
+      audioCtx = null;
+    }
     console.error("Audio initialization failed:", err);
     alert(`Could not start audio: ${err.message}`);
   }
@@ -465,7 +494,9 @@ function stopAudio() {
   drawGrid(fftCtx, fftCanvas.width, fftCanvas.height);
 
   clearCanvas(waterfallCanvas, waterfallCtx);
-  waterfallHistory = [];
+  waterfallHead = 0;
+  waterfallCount = 0;
+  waterfallFrameCount = 0;
 
   clearCanvas(harmonicsCanvas, harmonicsCtx);
   drawGrid(harmonicsCtx, harmonicsCanvas.width, harmonicsCanvas.height, 16, 4);
@@ -620,9 +651,6 @@ function renderFFT(dataFreqL, w, h, sampleRate) {
   const binCount = dataFreqL.length;
   const nyquist = sampleRate / 2;
 
-  let maxVal = -Infinity;
-  let maxBin = 0;
-
   fftCtx.beginPath();
   fftCtx.strokeStyle = '#00f0ff';
   fftCtx.lineWidth = 2;
@@ -654,10 +682,6 @@ function renderFFT(dataFreqL, w, h, sampleRate) {
       for (let b = b0; b <= b1; b++) {
         const db = dataFreqL[b];
         if (db > peakDb) peakDb = db;
-        if (db > maxVal && b > 1) {
-          maxVal = db;
-          maxBin = b;
-        }
       }
 
       const y = Math.max(0, Math.min(h, h - ((peakDb + 100) / 100) * h));
@@ -668,10 +692,6 @@ function renderFFT(dataFreqL, w, h, sampleRate) {
   } else {
     for (let i = 0; i < binCount; i++) {
       const db = dataFreqL[i];
-      if (db > maxVal && i > 1) {
-        maxVal = db;
-        maxBin = i;
-      }
 
       const y = Math.max(0, Math.min(h, h - ((db + 100) / 100) * h));
       let x = 0;
@@ -835,7 +855,7 @@ function render3DWaterfall(dataFreqL, w, h, sampleRate) {
   waterfallCtx.fillStyle = '#080a0f';
   waterfallCtx.fillRect(0, 0, w, h);
 
-  const reducedBins = 64;
+  const reducedBins = WATERFALL_BINS;
   const nyquist = (sampleRate || 48000) / 2;
   const binCount = dataFreqL.length;
   const isLog = !waterfallLog || waterfallLog.checked;
@@ -847,10 +867,17 @@ function render3DWaterfall(dataFreqL, w, h, sampleRate) {
   const minMel = hzToMel(30);
   const maxMel = hzToMel(maxHz);
 
-  // Push new slice every 2 animation frames for smooth cascading flow
+  // Push new slice every 2 animation frames into pre-allocated ring buffer (O(1), zero GC)
   waterfallFrameCount++;
   if (waterfallFrameCount % 2 === 0) {
-    const slice = new Float32Array(reducedBins);
+    if (waterfallCount === 0) {
+      waterfallHead = 0;
+      waterfallCount = 1;
+    } else {
+      waterfallHead = (waterfallHead + 1) % WATERFALL_SLICES;
+      if (waterfallCount < WATERFALL_SLICES) waterfallCount++;
+    }
+    const slice = waterfallRing[waterfallHead];
     for (let i = 0; i < reducedBins; i++) {
       const frac = i / (reducedBins - 1);
       let hz = 0;
@@ -862,16 +889,15 @@ function render3DWaterfall(dataFreqL, w, h, sampleRate) {
       const bin = Math.min(binCount - 1, Math.max(0, Math.round((hz / nyquist) * binCount)));
       slice[i] = dataFreqL[bin];
     }
-    waterfallHistory.unshift(slice);
-    if (waterfallHistory.length > WATERFALL_SLICES) waterfallHistory.pop();
   }
 
-  const totalSlices = waterfallHistory.length;
+  const totalSlices = waterfallCount;
   const zoom = camera3D.zoom;
 
   // Render from back (oldest) to front (newest)
   for (let s = totalSlices - 1; s >= 0; s--) {
-    const data = waterfallHistory[s];
+    const ringIdx = (waterfallHead - s + WATERFALL_SLICES) % WATERFALL_SLICES;
+    const data = waterfallRing[ringIdx];
     const progress = s / WATERFALL_SLICES; // 0 (front/now) to 1 (back/old)
 
     // Camera perspective transformations
@@ -1023,16 +1049,34 @@ function renderHarmonics(dataFreqL, fundFreq, sampleRate, w, h) {
   }
 }
 
-// 5. Spectrogram Waterfall Heatmap (Auto-Scaled 0 to 1 with High-Density Interpolation)
+// Precomputed 256-entry RGB heat palette LUT for zero-allocation Spectrogram rendering
+const SPEC_LUT_R = new Uint8Array(256);
+const SPEC_LUT_G = new Uint8Array(256);
+const SPEC_LUT_B = new Uint8Array(256);
+for (let i = 0; i < 256; i++) {
+  const norm = i / 255;
+  SPEC_LUT_R[i] = Math.min(255, Math.floor(Math.pow(norm, 0.85) * 280));
+  SPEC_LUT_G[i] = Math.min(255, Math.floor(Math.pow(norm, 1.6) * 255));
+  SPEC_LUT_B[i] = Math.min(255, Math.floor(Math.pow(norm, 3.0) * 320 + (norm > 0.05 ? 35 : 0)));
+}
+let specStripImageData = null;
+
+// 5. Spectrogram Waterfall Heatmap (Single ImageData strip putImageData per frame)
 function renderSpectrogram(dataFreqL, w, h, sampleRate) {
+  const intW = Math.floor(w);
+  const intH = Math.floor(h);
+  if (intW <= 0 || intH <= 20) return;
+
   // Shift existing canvas down by 2px (above bottom axis bar)
-  specCtx.drawImage(spectrogramCanvas, 0, 0, w, h - 20, 0, 2, w, h - 20);
+  specCtx.drawImage(spectrogramCanvas, 0, 0, intW, intH - 20, 0, 2, intW, intH - 20);
+
+  if (!specStripImageData || specStripImageData.width !== intW) {
+    specStripImageData = specCtx.createImageData(intW, 2);
+  }
+  const pixels = specStripImageData.data;
 
   const nyquist = (sampleRate || 48000) / 2;
   const binCount = dataFreqL.length;
-  // High-density sampling: smooth 1:1 or 2:1 column interpolation across screen width
-  const outBins = Math.min(Math.floor(w), 800);
-  const sliceW = w / outBins;
   const mode = specScale ? specScale.value : 'mel';
 
   const minHz = 30;
@@ -1041,9 +1085,12 @@ function renderSpectrogram(dataFreqL, w, h, sampleRate) {
   const maxMel = hzToMel(maxHz);
   const minLog = Math.log10(minHz);
   const maxLog = Math.log10(maxHz);
+  const invSpan = 1 / Math.max(1e-6, dynamicPeakDb - dynamicFloorDb);
+  const denom = Math.max(1, intW - 1);
+  const rowStride = intW * 4;
 
-  for (let i = 0; i < outBins; i++) {
-    const fraction = i / (outBins - 1);
+  for (let x = 0; x < intW; x++) {
+    const fraction = x / denom;
     let hz = 0;
 
     if (mode === 'mel') {
@@ -1061,17 +1108,26 @@ function renderSpectrogram(dataFreqL, w, h, sampleRate) {
     const t = binFloat - b0;
     const db = dataFreqL[b0] * (1 - t) + dataFreqL[b1] * t;
 
-    // Normalized strictly from 0 (noise floor) to 1 (peak harmonic)
-    const norm = Math.max(0, Math.min(1, (db - dynamicFloorDb) / (dynamicPeakDb - dynamicFloorDb)));
+    const norm = Math.max(0, Math.min(1, (db - dynamicFloorDb) * invSpan));
+    const lutIdx = Math.round(norm * 255);
+    const r = SPEC_LUT_R[lutIdx];
+    const g = SPEC_LUT_G[lutIdx];
+    const b = SPEC_LUT_B[lutIdx];
 
-    // Roland glowing heat palette: black -> purple/blue -> fiery orange -> bright yellow/white
-    const r = Math.floor(Math.min(255, Math.pow(norm, 0.85) * 280));
-    const g = Math.floor(Math.min(255, Math.pow(norm, 1.6) * 255));
-    const b = Math.floor(Math.min(255, Math.pow(norm, 3.0) * 320 + (norm > 0.05 ? 35 : 0)));
+    const idx0 = x * 4;
+    pixels[idx0] = r;
+    pixels[idx0 + 1] = g;
+    pixels[idx0 + 2] = b;
+    pixels[idx0 + 3] = 255;
 
-    specCtx.fillStyle = `rgb(${r},${g},${b})`;
-    specCtx.fillRect(i * sliceW, 0, Math.ceil(sliceW) + 1, 2);
+    const idx1 = rowStride + idx0;
+    pixels[idx1] = r;
+    pixels[idx1 + 1] = g;
+    pixels[idx1 + 2] = b;
+    pixels[idx1 + 3] = 255;
   }
+
+  specCtx.putImageData(specStripImageData, 0, 0);
 
   // Frequency axis overlay (bottom strip with subtle grid & labels)
   const specFreqs = [100, 250, 500, 1000, 2000, 4000, 6000, 7000, 8000, 10000];
@@ -1106,36 +1162,44 @@ function renderSpectrogram(dataFreqL, w, h, sampleRate) {
   }
 }
 
+const chromaBins = new Float32Array(12);
+
 // 6. Chromagram Pitch-Class Dial
 function renderChromagram(dataFreqL, sampleRate, w, h) {
   chromaCtx.fillStyle = '#080a0f';
   chromaCtx.fillRect(0, 0, w, h);
 
-  const chroma = new Array(12).fill(0);
+  chromaBins.fill(0);
   const nyquist = sampleRate / 2;
   const binCount = dataFreqL.length;
 
-  // Accumulate energy per pitch class across all octaves using precalculated mapping
+  // Accumulate energy per pitch class across all octaves (skip quiet noise bins < -85 dB)
   if (chromaBinPitchClass) {
     const limit = Math.min(Math.floor(binCount / 2), chromaBinPitchClass.length);
     for (let i = 2; i < limit; i++) {
+      const db = dataFreqL[i];
+      if (db < -85) continue;
       const pClass = chromaBinPitchClass[i];
       if (pClass >= 0) {
-        chroma[pClass] += Math.pow(10, dataFreqL[i] / 20);
+        chromaBins[pClass] += Math.pow(10, db / 20);
       }
     }
   } else {
     for (let i = 2; i < binCount / 2; i++) {
+      const db = dataFreqL[i];
+      if (db < -85) continue;
       const freq = (i * nyquist) / binCount;
       if (freq < 50 || freq > 4500) continue;
       const midi = noteFromPitch(freq);
       const pClass = ((midi % 12) + 12) % 12;
-      const linAmp = Math.pow(10, dataFreqL[i] / 20);
-      chroma[pClass] += linAmp;
+      chromaBins[pClass] += Math.pow(10, db / 20);
     }
   }
 
-  let maxChroma = Math.max(...chroma, 0.000001);
+  let maxChroma = 0.000001;
+  for (let i = 0; i < 12; i++) {
+    if (chromaBins[i] > maxChroma) maxChroma = chromaBins[i];
+  }
   const cx = w / 2;
   const cy = h / 2;
   const rOuter = Math.min(w, h) * 0.38;
@@ -1147,7 +1211,7 @@ function renderChromagram(dataFreqL, sampleRate, w, h) {
   for (let i = 0; i < 12; i++) {
     const angleStart = (i * Math.PI * 2) / 12 - Math.PI / 2;
     const angleEnd = ((i + 1) * Math.PI * 2) / 12 - Math.PI / 2;
-    const val = hasSignal ? Math.min(1, chroma[i] / maxChroma) : 0;
+    const val = hasSignal ? Math.min(1, chromaBins[i] / maxChroma) : 0;
 
     chromaCtx.beginPath();
     chromaCtx.arc(cx, cy, rInner + val * (rOuter - rInner), angleStart, angleEnd);
@@ -1279,70 +1343,63 @@ function renderLoop() {
   analyserFine.getFloatTimeDomainData(fineTime);
   analyserFine.getFloatFrequencyData(fineFreq);
 
-  // If Pi Whine Kill is active, find and extinguish remaining electrical needles across all analysis buffers
+  // If Pi Whine Kill is active, keep hardware notches at fixed preset frequencies
+  // and only suppress razor-narrow electrical whine spikes (>= +14 dB above local shoulders)
+  // so musical harmonics are never clobbered.
   if (filterWhineOn && audioCtx) {
     const nyq = audioCtx.sampleRate / 2;
     const binCount = dataFreqL.length;
+    const fineBinCount = fineFreq.length;
+    const presetWhineFreqs = [1500, 3000, 6470, 7850, 12940, 15625, 18750];
 
-    // Scan for any prominent needle between 5.5 kHz - 9.0 kHz
-    const scanMin = Math.round((5500 / nyq) * binCount);
-    const scanMax = Math.round((9000 / nyq) * binCount);
-    let maxSpike = -100;
-    let maxSpikeBin = Math.round((currentWhineFreq / nyq) * binCount);
+    for (let k = 0; k < presetWhineFreqs.length; k++) {
+      const f = presetWhineFreqs[k];
+      if (f >= nyq) continue;
 
-    for (let b = scanMin; b <= scanMax; b++) {
-      if (dataFreqL[b] > maxSpike) {
-        maxSpike = dataFreqL[b];
-        maxSpikeBin = b;
+      // Coarse buffer narrowband spike check
+      const cBin = Math.round((f / nyq) * binCount);
+      const wBins = 2;
+      const rawLeft = dataFreqL[Math.max(0, cBin - wBins - 2)];
+      const rawRight = dataFreqL[Math.min(binCount - 1, cBin + wBins + 2)];
+      const leftRef = Number.isFinite(rawLeft) ? rawLeft : -95;
+      const rightRef = Number.isFinite(rawRight) ? rawRight : -95;
+      const baseline = (leftRef + rightRef) * 0.5;
+      let localPeak = -120;
+      for (let b = Math.max(0, cBin - wBins); b <= Math.min(binCount - 1, cBin + wBins); b++) {
+        if (dataFreqL[b] > localPeak) localPeak = dataFreqL[b];
       }
-    }
+      if (localPeak - baseline >= 14) {
+        for (let b = Math.max(0, cBin - wBins); b <= Math.min(binCount - 1, cBin + wBins); b++) {
+          dataFreqL[b] = Math.min(dataFreqL[b], baseline);
+        }
+      }
 
-    // Auto-tune notch filters 1 & 2 to lock onto the dominant carrier needle
-    if (maxSpike > -65) {
-      const detectedHz = (maxSpikeBin * nyq) / binCount;
-      if (Math.abs(detectedHz - currentWhineFreq) > 20) {
-        currentWhineFreq = detectedHz;
-        if (notchFilter1 && notchFilter2) {
-          notchFilter1.frequency.setTargetAtTime(currentWhineFreq, audioCtx.currentTime, 0.05);
-          notchFilter2.frequency.setTargetAtTime(Math.min(22000, currentWhineFreq * 2), audioCtx.currentTime, 0.05);
+      // High-resolution buffer narrowband spike check
+      const fineCenter = Math.round((f / nyq) * fineBinCount);
+      const fineWBins = 4;
+      const rawFLeft = fineFreq[Math.max(0, fineCenter - fineWBins - 4)];
+      const rawFRight = fineFreq[Math.min(fineBinCount - 1, fineCenter + fineWBins + 4)];
+      const fLeft = Number.isFinite(rawFLeft) ? rawFLeft : -95;
+      const fRight = Number.isFinite(rawFRight) ? rawFRight : -95;
+      const fBaseline = (fLeft + fRight) * 0.5;
+      let fLocalPeak = -120;
+      for (let b = Math.max(0, fineCenter - fineWBins); b <= Math.min(fineBinCount - 1, fineCenter + fineWBins); b++) {
+        if (fineFreq[b] > fLocalPeak) fLocalPeak = fineFreq[b];
+      }
+      if (fLocalPeak - fBaseline >= 14) {
+        for (let b = Math.max(0, fineCenter - fineWBins); b <= Math.min(fineBinCount - 1, fineCenter + fineWBins); b++) {
+          fineFreq[b] = Math.min(fineFreq[b], fBaseline);
         }
       }
     }
 
-    // Suppress visual needle artifacts in FFT and Spectrogram buffers (dataFreqL)
-    const suppressFrequencies = [1500, 3000, 6470, 7850, 12940, 15625, 18750, currentWhineFreq, currentWhineFreq * 2];
-    suppressFrequencies.forEach(f => {
-      if (f >= nyq) return;
-      const cBin = Math.round((f / nyq) * binCount);
-      const wBins = 6;
-      const leftRef = dataFreqL[Math.max(0, cBin - wBins - 1)] || -95;
-      const rightRef = dataFreqL[Math.min(binCount - 1, cBin + wBins + 1)] || -95;
-      const baseline = (leftRef + rightRef) / 2;
-      for (let b = Math.max(0, cBin - wBins); b <= Math.min(binCount - 1, cBin + wBins); b++) {
-        dataFreqL[b] = Math.min(dataFreqL[b], baseline);
-      }
-
-      // Also suppress in high-resolution fineFreq (used by Chromagram & Harmonics)
-      const fineNyq = nyq;
-      const fineBinCount = fineFreq.length;
-      const fineCenter = Math.round((f / fineNyq) * fineBinCount);
-      const fineWBins = 16;
-      const fLeft = fineFreq[Math.max(0, fineCenter - fineWBins - 1)] || -95;
-      const fRight = fineFreq[Math.min(fineBinCount - 1, fineCenter + fineWBins + 1)] || -95;
-      const fBaseline = (fLeft + fRight) / 2;
-      for (let b = Math.max(0, fineCenter - fineWBins); b <= Math.min(fineBinCount - 1, fineCenter + fineWBins); b++) {
-        fineFreq[b] = Math.min(fineFreq[b], fBaseline);
-      }
-    });
-
-    // Synthesizers (Roland S-1) do not produce musical fundamentals or partials above 11.5 kHz.
-    // Clamp the entire high-frequency electrical ground noise floor (> 11.5 kHz) flat to the canvas baseline (-100 dB):
-    const highCutBin = Math.floor((11500 / nyq) * binCount);
+    // Clamp high-frequency electrical ground noise floor (> 14.2 kHz, matching hardware LPFs)
+    const highCutBin = Math.floor((14200 / nyq) * binCount);
     for (let b = highCutBin; b < binCount; b++) {
       dataFreqL[b] = Math.min(dataFreqL[b], -100);
     }
-    const fineHighCutBin = Math.floor((11500 / nyq) * fineFreq.length);
-    for (let b = fineHighCutBin; b < fineFreq.length; b++) {
+    const fineHighCutBin = Math.floor((14200 / nyq) * fineBinCount);
+    for (let b = fineHighCutBin; b < fineBinCount; b++) {
       fineFreq[b] = Math.min(fineFreq[b], -100);
     }
   }
@@ -1410,11 +1467,13 @@ function renderLoop() {
 
   // Draw 6 comprehensive synth graphs
   renderOscilloscope(dataTimeL, oscCanvas.width, oscCanvas.height, activeFreq, audioCtx.sampleRate);
-  renderFFT(fineFreq, fftCanvas.width, fftCanvas.height, audioCtx.sampleRate, activeFreq);
+  renderFFT(fineFreq, fftCanvas.width, fftCanvas.height, audioCtx.sampleRate);
   render3DWaterfall(dataFreqL, waterfallCanvas.width, waterfallCanvas.height, audioCtx.sampleRate);
   renderHarmonics(fineFreq, activeFreq, audioCtx.sampleRate, harmonicsCanvas.width, harmonicsCanvas.height);
   renderSpectrogram(fineFreq, spectrogramCanvas.width, spectrogramCanvas.height, audioCtx.sampleRate);
-  renderChromagram(fineFreq, audioCtx.sampleRate, chromaCanvas.width, chromaCanvas.height);
+  if (renderFrameCount === 1 || renderFrameCount % 3 === 0) {
+    renderChromagram(fineFreq, audioCtx.sampleRate, chromaCanvas.width, chromaCanvas.height);
+  }
   renderPhaseScope(dataTimeL, dataTimeR, phaseCanvas.width, phaseCanvas.height);
 }
 
