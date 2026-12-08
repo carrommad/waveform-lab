@@ -1,7 +1,7 @@
 {
   "synth_hub": {
     "title": "🎹 <b>Synth Station Guide</b>",
-    "layout": "3col",
+    "layout": "2col",
     "items": [
       {
         "label": "🎹 MPK",
@@ -14,6 +14,10 @@
       {
         "label": "✨ PAD",
         "goto": "pad_root"
+      },
+      {
+        "label": "🪇 ATOM S3",
+        "goto": "atom_s3_root"
       },
       {
         "label": "📄 PDF MPK",
@@ -97,7 +101,7 @@
     "items": [
       {
         "label": "K1 · Drum Reverb (Group 1, 0=OFF)",
-        "popup": "🎛️ K1 (Top 1) — Drum Reverb (Group 1)\n• Independent from K5 (0 = true 0% dry, 127 = max). Controls reverb on drum loops, [P] presets & Atom S3 (Ch 16–31) + CC 91."
+        "popup": "🎛️ K1 (Top 1) — Drum Reverb (Group 1)\n• Independent from K5 (0 = true 0% dry, 127 = max). Controls reverb on live drums (Ch 27), loops (16–23), [P] (24) & Atom S3 (30)."
       },
       {
         "label": "K2 · Drum Pitch (-12 to +12 st)",
@@ -112,8 +116,8 @@
         "popup": "🎛️ K4 (Top 4) — Drum Volume\n• PLAYING: scales live drums + drum loops proportionally down to 0%.\n• ARMED/OVERDUB: freezes prior layers to set new layer balance."
       },
       {
-        "label": "K5 · Keys Reverb (Independent CC 91)",
-        "popup": "🎛️ K5 (Bottom 1) — Keys Reverb\n• Controls reverb send (CC 91) on live keys (Ch 0) and melodic loop tracks, independent from Drum Reverb K1."
+        "label": "K5 · Keys Reverb (Group 0, 0=OFF)",
+        "popup": "🎛️ K5 (Bottom 1) — Keys Reverb (Group 0)\n• Independent from K1 (0 = true 0% dry). Controls reverb on live keys (Ch 0) and melodic loop tracks (Ch 1, 7–8, 10–14)."
       },
       {
         "label": "K6 · Keys Chorus (Stereo Width)",
@@ -176,8 +180,8 @@
         "popup": "🎹 Pad 3 — Harmonic Fifth (+7 st)\n• Tap: Toggles instant power chords, doubling every note you play with its perfect fifth (+7 semitones)."
       },
       {
-        "label": "P4 · Reverb Kill (Hold: Mute Reverb)",
-        "popup": "🔇 Pad 4 — Reverb Kill\n• Hold: Mutes all keyboard reverb while held for an instant dry sound.\n• Release: Restores K5 reverb immediately."
+        "label": "P4 · Reverb Kill (Hold: Mute Both Groups)",
+        "popup": "🔇 Pad 4 — Reverb Kill\n• Hold: Mutes both Group 0 (Keys) & Group 1 (Drums) reverb for an instant dry sound.\n• Release: Restores K5 & K1 reverb immediately."
       },
       {
         "label": "P5 · 🎹 Keys Select (1x Next · 2x Prev · 3x Rand · Hold: 24 Keys)",
@@ -252,32 +256,32 @@
     "layout": "1col",
     "items": [
       {
-        "label": "P1 · Rec / Overdub (Hold: 0.45s)",
-        "popup": "🔴 [L] + Pad 1 — Record & Overdub\n• Hold: 0.45s arms Rec (IDLE) or Overdub (PLAYING; in PAUSED records solo w/ click).\n• Tap in REC: closes free take.\n• Hold: 1.5s resets Free Mode."
+        "label": "P1 · Rec / Overdub (Tap) / Free (0.45s)",
+        "popup": "🔴 [L] + Pad 1 — Record & Overdub\n• Tap: arms Rec (IDLE) or Overdub (PLAYING; in PAUSED records solo w/ click), or closes free REC.\n• Hold: 0.45s resets Free Mode."
       },
       {
         "label": "Bars 1–8 · Keep [L] Held + Tap P1–P8",
         "popup": "📏 Fixed 1–8 Bars Selection\n• Right after [L]+Pad 1 tick, keep [L] held and Tap: Pad 1–8 for 1–8 bars (plays N wood clicks & auto-closes).\n• Hold: 1.5s locks bar length."
       },
       {
-        "label": "P2 · Re-Voice Track (Hold: 0.45s / 1.5s)",
-        "popup": "🎨 [L] + Pad 2 — Targeted Re-Voice\n• Hold: 0.45s+release auditions new sounds on last track (keep [L] + Tap: P5–8 picks tracks, P4=All).\n• Hold: 1.5s locks new voices."
+        "label": "P2 · Re-Voice (Tap) / Bake Voices (0.45s)",
+        "popup": "🎨 [L] + Pad 2 — Targeted Re-Voice\n• Tap+release auditions new sounds on last track (keep [L] + Tap: P5–8 picks tracks, P4=All).\n• Hold: 0.45s locks new voices."
       },
       {
-        "label": "P3 · Metronome (0.45s) / Bake (1.5s)",
-        "popup": "💾 [L] + Pad 3 — Click / Bake Song\n• Hold: 0.45s+release toggles Metronome.\n• Hold: 1.5s bakes unmuted tracks to [S] Songs (release [L]=free slot; +Pad 1–8=target slot)."
+        "label": "P3 · Metronome (Tap) / Bake Song (0.45s)",
+        "popup": "💾 [L] + Pad 3 — Click / Bake Song\n• Tap+release toggles Metronome.\n• Hold: 0.45s bakes unmuted tracks to [S] Songs (release [L]=free slot; +Pad 1–8=target slot)."
       },
       {
-        "label": "P4 · Play/Pause (0.45s) / Clear (1.5s)",
-        "popup": "⏯ [L] + Pad 4 — Transport & Clear All\n• Hold: 0.45s+release toggles global Play / Pause.\n• Hold: 1.5s clears all 8 tracks ([P] Preset keeps playing)."
+        "label": "P4 · Play/Pause (Tap) / Clear All (1.5s)",
+        "popup": "⏯ [L] + Pad 4 — Transport & Clear All\n• Tap+release toggles global Play / Pause.\n• Hold: 1.5s clears all 8 tracks ([P] Preset keeps playing)."
       },
       {
-        "label": "P5–P8 (Bank A) · Tracks 1–4 Mute/Del",
-        "popup": "🎚️ [L] + Pads 5–8 (Bank A = Tracks 1–4)\n• Hold: 0.45s+release Mutes / Unmutes that track.\n• Hold: 1.5s deletes only that track."
+        "label": "P5–P8 (Bank A) · Tracks 1–4 Mute / Del",
+        "popup": "🎚️ [L] + Pads 5–8 (Bank A = Tracks 1–4)\n• Tap+release Mutes / Unmutes that track.\n• Hold: 1.5s deletes only that track."
       },
       {
-        "label": "P5–P8 (Bank B) · Tracks 5–8 Mute/Del",
-        "popup": "🎚️ [L] + Pads 5–8 (Bank B = Tracks 5–8)\n• Hold: 0.45s+release Mutes / Unmutes that track.\n• Hold: 1.5s deletes only that track."
+        "label": "P5–P8 (Bank B) · Tracks 5–8 Mute / Del",
+        "popup": "🎚️ [L] + Pads 5–8 (Bank B = Tracks 5–8)\n• Tap+release Mutes / Unmutes that track.\n• Hold: 1.5s deletes only that track."
       }
     ],
     "back": "mpk_root",
@@ -329,35 +333,35 @@
     "items": [
       {
         "label": "Set 1 ([K]+P1) · Deep Basses & Acid 303",
-        "popup": "🎸 Set 1 — Deep Basses (Hold [K]+Pad 1: 0.45s)\n• 24 sounds: Sub 808, Finger/Picked/Fretless/Slap Bass, Synth Bass 1 & Acid TB-303, Contrabass (-36st full range)."
+        "popup": "🎸 Set 1 — Deep Basses (Tap [K]+Pad 1)\n• 24 sounds: Sub 808, Finger/Picked/Fretless/Slap Bass, Synth Bass 1 & Acid TB-303, Contrabass (-24st neutral C1–C3)."
       },
       {
         "label": "Set 2 ([K]+P2) · World & Ethnic Plucks",
-        "popup": "🌍 Set 2 — World & Ethnic (Hold [K]+Pad 2: 0.45s)\n• 24 sounds: Sitar, Koto, Shamisen, Kalimba, Marimba, Balafon, Pan Flute, Shakuhachi, Bagpipes & Steel Drums."
+        "popup": "🌍 Set 2 — World & Ethnic (Tap [K]+Pad 2)\n• 24 sounds: Sitar, Koto, Shamisen, Kalimba, Marimba, Woodblock, Pan Flute, Shakuhachi, Bagpipes & Steel Drums."
       },
       {
         "label": "Set 3 ([K]+P3) · Analog Synths & Leads",
-        "popup": "🎹 Set 3 — Synths & Pads (Hold [K]+Pad 3: 0.45s)\n• 24 sounds: Square/Saw Leads, Polysynth, Synth Brass, Warm Analog Pad, Fifths Lead & Resonant Sweeps."
+        "popup": "🎹 Set 3 — Synths & Pads (Tap [K]+Pad 3)\n• 24 sounds: Square/Saw Leads, Polysynth, Synth Brass, Warm Analog Pad, Fifths Lead & Resonant Sweeps."
       },
       {
         "label": "Set 4 ([K]+P4) · Pianos, Rhodes & Organs",
-        "popup": "🎹 Set 4 — Keys & Organs (Default, Hold [K]+Pad 4: 0.45s)\n• 24 sounds: Grand Piano, Bright/Honky-Tonk, Rhodes MK1, DX7 FM, Clavinet, Hammond B3, Pipe Organ & Accordion."
+        "popup": "🎹 Set 4 — Keys & Organs (Default, Tap [K]+Pad 4)\n• 24 sounds: Grand Piano, Honky-Tonk, Rhodes MK1, DX7 FM, Wurlitzer, Clavinet, Hammond B3, Pipe Organ & Accordion."
       },
       {
         "label": "Set 5 ([K]+P5) · Guitars & Harps",
-        "popup": "🎸 Set 5 — Guitars & Plucks (Hold [K]+Pad 5: 0.45s)\n• 24 sounds: Spanish Nylon, Acoustic Steel, Jazz Archtop, Clean Strat, Muted/Overdriven/Distortion Guitar & Harp."
+        "popup": "🎸 Set 5 — Guitars & Plucks (Tap [K]+Pad 5)\n• 24 sounds: Spanish Nylon, Acoustic Steel, Jazz Archtop, Clean Strat, Muted/Overdriven/Distortion Guitar & Harp."
       },
       {
         "label": "Set 6 ([K]+P6) · Orchestra, Brass & Winds",
-        "popup": "🎻 Set 6 — Orchestral (Hold [K]+Pad 6: 0.45s)\n• 24 sounds: Violin, Viola, Cello, Strings, Pizzicato, Trumpet, Miles Muted, French Horn, Saxes, Oboe, Clarinet & Flute."
+        "popup": "🎻 Set 6 — Orchestral (Tap [K]+Pad 6)\n• 24 sounds: Violin, Viola, Cello, Strings, Pizzicato, Trumpet, Miles Muted, French Horn, Saxes, Oboe, Clarinet & Piccolo."
       },
       {
         "label": "Set 7 ([K]+P7) · Retro 8-Bit & Sci-Fi FX",
-        "popup": "👾 Set 7 — Retro 8-Bit & FX (Hold [K]+Pad 7: 0.45s)\n• 24 sounds: NES Pulse, GameBoy Saw, Chiptune, Crystal, Sci-Fi Raindrops, Ocean, Bird, Helicopter & Orch Hit."
+        "popup": "👾 Set 7 — Retro 8-Bit & FX (Tap [K]+Pad 7)\n• 24 sounds: NES Pulse, GameBoy Saw, Chiptune, Crystal, Sci-Fi Raindrops, Ocean, Bird, Helicopter & Gunshot FX."
       },
       {
         "label": "Set 8 ([K]+P8) · Ambient Drones & Choirs",
-        "popup": "🌌 Set 8 — Ambient Drones (Hold [K]+Pad 8: 0.45s)\n• 24 sounds: Deep Space Drone, Bowed Glass, Halo Pad, Ethereal Choir, Ice Rain, Slow Strings & Cavern Echoes."
+        "popup": "🌌 Set 8 — Ambient Drones (Tap [K]+Pad 8)\n• 24 sounds: Deep Space Drone, Bowed Glass, Halo Pad, Ethereal Choir, Ice Rain, Slow Strings & Cavern Echoes."
       }
     ],
     "back": "mpk_root",
@@ -368,12 +372,12 @@
     "layout": "1col",
     "items": [
       {
-        "label": "Recall Slot · Hold [R] E + P1–P8 (0.45s)",
-        "popup": "🎲 Load Saved Random Slot\n• Hold [R] (E) + Pad 1–8 for 0.45s (1 wood tick): loads that slot's saved Keyboard Sound + Drum Kit pair (Bank A: 1–8, Bank B: 9–16)."
+        "label": "Recall Slot · Tap [R] E + P1–P8",
+        "popup": "🎲 Load Saved Random Slot\n• Tap [R] (E) + Pad 1–8 (1 wood tick): loads that slot's saved Keyboard Sound + Drum Kit pair (Bank A: 1–8, Bank B: 9–16)."
       },
       {
-        "label": "Re-Roll Slot · Hold [R] E + P1–P8 (1.5s)",
-        "popup": "🎰 Re-Roll Single Slot\n• Hold [R] (E) + Pad 1–8 for 1.5s (3 rising wood ticks): picks a brand-new random Keyboard (1/192) + Drum Kit (1/16) in that slot."
+        "label": "Re-Roll Slot · Hold [R] E + P1–P8 (0.45s)",
+        "popup": "🎰 Re-Roll Single Slot\n• Hold [R] (E) + Pad 1–8 for 0.45s (3 rising wood ticks): picks a brand-new random Keyboard (1/192) + Drum Kit (1/16) in that slot."
       },
       {
         "label": "Re-Roll All 16 · CC Bank B P7 (Hold: 0.45s)",
@@ -397,35 +401,35 @@
       },
       {
         "label": "P1 · A: Black Pearl (Real) | B: Red Zeppelin (Real)",
-        "popup": "🥁 [D] (C#) + Pad 1 (Hold: 0.45s)\n• Bank A: Black Pearl 4pc (AVL Real Samples SF2)\n• Bank B: Red Zeppelin Rock (AVL Real Samples SF2)"
+        "popup": "🥁 [D] (C#) + Pad 1 (Tap)\n• Bank A: Black Pearl 4pc (AVL Real Samples SF2)\n• Bank B: Red Zeppelin Rock (AVL Real Samples SF2)"
       },
       {
         "label": "P2 · A: 909 Dance (24) | B: TR-808 (25)",
-        "popup": "🥁 [D] (C#) + Pad 2 (Hold: 0.45s)\n• Bank A: Electronic 909 Dance Kit (24)\n• Bank B: Roland TR-808 Classic Trap (25)"
+        "popup": "🥁 [D] (C#) + Pad 2 (Tap)\n• Bank A: Electronic 909 Dance Kit (24)\n• Bank B: Roland TR-808 Classic Trap (25)"
       },
       {
         "label": "P3 · A: Blonde Bop Jazz | B: Brushes (40)",
-        "popup": "🥁 [D] (C#) + Pad 3 (Hold: 0.45s)\n• Bank A: Blonde Bop Jazz (AVL Real Samples SF2)\n• Bank B: Brush Drum Kit Escobillas (40)"
+        "popup": "🥁 [D] (C#) + Pad 3 (Tap)\n• Bank A: Blonde Bop Jazz (AVL Real Samples SF2)\n• Bank B: Brush Drum Kit Escobillas (40)"
       },
       {
         "label": "P4 · A: Orchestra | B: FX, Laser & Funky (16 FX)",
-        "popup": "🥁 [D] (C#) + Pad 4 (Hold: 0.45s)\n• Bank A: Orchestra Timpani & Percussion\n• Bank B: FX, Laser & Funky Sampler (16 custom FX)"
+        "popup": "🥁 [D] (C#) + Pad 4 (Tap)\n• Bank A: Orchestra Timpani & Percussion\n• Bank B: FX, Laser & Funky Sampler (16 custom FX)"
       },
       {
         "label": "P5 · A: Dub/Reggae FX | B: Buskman's Perc (Real)",
-        "popup": "🥁 [D] (C#) + Pad 5 (Hold: 0.45s)\n• Bank A: Dub / Reggae FX & Funk Hits (16 custom FX)\n• Bank B: Buskman's Street Perc (AVL Real Samples)"
+        "popup": "🥁 [D] (C#) + Pad 5 (Tap)\n• Bank A: Dub / Reggae FX & Funk Hits (16 custom FX)\n• Bank B: Buskman's Street Perc (AVL Real Samples)"
       },
       {
         "label": "P6 · A: Asian Taiko | B: 8-Bit Chiptune (16 FX)",
-        "popup": "🥁 [D] (C#) + Pad 6 (Hold: 0.45s)\n• Bank A: East Asian Taiko & Temple Bells\n• Bank B: 8-Bit / Chiptune Retro Kit (16 custom FX)"
+        "popup": "🥁 [D] (C#) + Pad 6 (Tap)\n• Bank A: East Asian Taiko & Temple Bells\n• Bank B: 8-Bit / Chiptune Retro Kit (16 custom FX)"
       },
       {
         "label": "P7 · A: Salsa Congas | B: Samba Cuíca",
-        "popup": "🥁 [D] (C#) + Pad 7 (Hold: 0.45s)\n• Bank A: Latin Salsa Congas & Timbales\n• Bank B: Carnaval Samba, Whistles & Cuíca"
+        "popup": "🥁 [D] (C#) + Pad 7 (Tap)\n• Bank A: Latin Salsa Congas & Timbales\n• Bank B: Carnaval Samba, Whistles & Cuíca"
       },
       {
         "label": "P8 · A: Flamenco Cajón | B: Industrial FM (16 FX)",
-        "popup": "🥁 [D] (C#) + Pad 8 (Hold: 0.45s)\n• Bank A: Flamenco Cajón & Palmas 1\n• Bank B: Industrial / Glitch / FM Perc (16 custom FX)"
+        "popup": "🥁 [D] (C#) + Pad 8 (Tap)\n• Bank A: Flamenco Cajón & Palmas 1\n• Bank B: Industrial / Glitch / FM Perc (16 custom FX)"
       }
     ],
     "back": "mpk_root",
@@ -436,16 +440,16 @@
     "layout": "1col",
     "items": [
       {
-        "label": "Play / Stop Song · Hold [S] F + Pad (0.45s)",
-        "popup": "▶️ [S] (F) + Pad 1–8 (Bank A/B = 16 Slots)\n• Hold: 0.45s (1 soft wood tick) + release toggles layered Play/Stop quantized to Bar 1 on isolated Ch 32–127."
+        "label": "Play / Stop Song · Tap [S] F + Pad",
+        "popup": "▶️ [S] (F) + Pad 1–8 (Bank A/B = 16 Slots)\n• Tap+release (1 soft wood tick) toggles layered Play/Stop quantized to Bar 1 on isolated Ch 32–127."
       },
       {
-        "label": "Random 1 Song · Hold [S] F + Pad (1.5s)",
-        "popup": "🎲 [S] (F) + Pad 1–8 (Hold: 1.5s)\n• Triple wood tick: loads a random saved song from disk library (patterns/) into that pad slot."
+        "label": "Random 1 Song · Hold [S] F + Pad (0.45s)",
+        "popup": "🎲 [S] (F) + Pad 1–8 (Hold: 0.45s)\n• Triple wood tick: loads a random saved song from disk library (patterns/) into that pad slot."
       },
       {
-        "label": "Bake from Looper · Hold [L] D + P3 (1.5s)",
-        "popup": "💾 Bake Active Loop ([L] + Pad 3, Hold: 1.5s)\n• Saves unmuted Looper tracks + polyrhythms + FX to disk without clearing Looper. Release [L]=free slot; +P1–8=pick slot."
+        "label": "Bake from Looper · Hold [L] D + P3 (0.45s)",
+        "popup": "💾 Bake Active Loop ([L] + Pad 3, Hold: 0.45s)\n• Saves unmuted Looper tracks + polyrhythms + FX to disk without clearing Looper. Release [L]=free slot; +P1–8=pick slot."
       },
       {
         "label": "Symmetric Faders · K1–K4 (P5–8) / K5–K8 (P1–4)",
@@ -461,19 +465,19 @@
     "items": [
       {
         "label": "Universal Timing Rule (0s / 0.45s / 1.5s)",
-        "popup": "⏱ 3 Timing Levels\n• Tap (0s): CC A 1–4/8, P5–7 (1x/2x/3x), CC B 1–4, close REC.\n• Hold: 0.45s: [K..S] menus, CC A P5–7 key pick, CC B 5–7.\n• Hold: 1.5s: Delete/Clear/Bake/Random/Reset."
+        "popup": "⏱ 3 Timing Levels\n• Tap (0s): [K..S] primary, CC A 1–4/8 & P5–7 (1x/2x/3x), CC B 1–4.\n• Hold: 0.45s: Bake, Re-roll, Random 1, CC A P5–7 keys, CC B 5–7.\n• Hold: 1.5s: Delete/Clear/Lock/Reset."
       },
       {
         "label": "Record 4-Bar Overdub over 2-Bar Loop",
-        "popup": "🔁 Polyrhythmic Overdub\n1) Hold [L]+Pad 1 (0.45s tick).\n2) Keep [L] held + Tap: Pad 4 (4 clicks = 4 bars).\n3) Release [L]: records 4 synced bars & auto-closes."
+        "popup": "🔁 Polyrhythmic Overdub\n1) Hold [L] + Tap: Pad 1 (arms Overdub).\n2) Keep [L] held + Tap: Pad 4 (4 clicks = 4 bars).\n3) Release [L]: records 4 synced bars & auto-closes."
       },
       {
         "label": "Solo Overdub Starting from PAUSED",
-        "popup": "🎧 Silent Solo Overdub\n• From PAUSED, Hold [L]+Pad 1 (0.45s): records w/ click while prior tracks stay muted, then plays ONLY the new track until unmuted ([L]+P5–8)."
+        "popup": "🎧 Silent Solo Overdub\n• From PAUSED, Hold [L] + Tap: Pad 1: records w/ click while prior tracks stay muted, then plays ONLY the new track until unmuted ([L]+P5–8)."
       },
       {
         "label": "Change Instrument on Only 1 Loop Track",
-        "popup": "🎨 Targeted Re-Voice\n• Hold [L]+Pad 2 (0.45s) & release Pad 2 while holding [L], then Tap: Pads 5–8 to toggle tracks 1–8 (Pad 4=All). Hold [L]+Pad 2 (1.5s) to lock."
+        "popup": "🎨 Targeted Re-Voice\n• Hold [L] + Tap: Pad 2 while keeping [L] held, then Tap: Pads 5–8 to toggle tracks 1–8 (Pad 4=All). Hold [L]+Pad 2 (0.45s) to lock."
       },
       {
         "label": "Stop Everything Without Losing My Loop",
@@ -485,7 +489,7 @@
       },
       {
         "label": "Why Turn Hardware ARP Button OFF for Menus",
-        "popup": "⚠️ Hardware ARP Rule\n• With ARP ON, holding a key sends short note pulses that cancel the 0.45s hold timer. Turn ARP OFF before opening [K..S] menus."
+        "popup": "⚠️ Hardware ARP Rule\n• With ARP ON, holding a key sends short note pulses instead of a held modifier key. Turn ARP OFF before opening [K..S] menus."
       }
     ],
     "back": "mpk_root",
@@ -493,7 +497,7 @@
   },
   "apc_root": {
     "title": "🎛️ <b>Akai APC40 mkII</b>",
-    "layout": "1col",
+    "layout": "2col",
     "items": [
       {
         "label": "🎛️ 8 Modes (M1–M8)",
@@ -693,7 +697,7 @@
   },
   "pad_root": {
     "title": "✨ <b>Apple Magic Trackpad 2</b>",
-    "layout": "1col",
+    "layout": "2col",
     "items": [
       {
         "label": "🖐️ Gestures & Corners",
@@ -834,5 +838,21 @@
     ],
     "back": "pad_root",
     "back_label": "🔙 PAD Menu"
+  },
+  "atom_s3_root": {
+    "title": "🪇 <b>Atom S3 — Digital Maraca (Wi-Fi UDP / BLE)</b>",
+    "layout": "2col",
+    "items": [
+      {
+        "label": "🔘 Physical Button & Screen",
+        "popup": "🪇 Atom S3 (GPIO41)\n• 1x: Next preset | 2x: Next bank | 3x: Vol 100/70/40%\n• Hold 0.65s: Mute / Recalibrate\n• Cyan=⚡FAST · Orange=💥HARD · LCD wakes 2.5s."
+      },
+      {
+        "label": "📡 Wi-Fi UDP (:9809) & Looper",
+        "popup": "📡 Wi-Fi UDP :9809 (BLE fallback) → Ch 30 GM\n• Isolated Group 1 drum channel (K1 reverb)\n• Forwards hits to MPK Mini [L] looper (:9806) & Session Recorder."
+      }
+    ],
+    "back": "synth_hub",
+    "back_label": "🔙 Synth Hub"
   }
 }
