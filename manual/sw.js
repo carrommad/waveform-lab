@@ -1,4 +1,4 @@
-const CACHE_NAME = "synth-guide-v5";
+const CACHE_NAME = "synth-guide-v6";
 const ASSETS = [
   "./",
   "./index.html",

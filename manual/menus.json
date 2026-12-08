@@ -46,7 +46,7 @@
         "goto": "mpk_looper"
       },
       {
-        "label": "📻 [P] Presets (D#) · 16 Beat Grooves",
+        "label": "📻 [P] Presets (D#) · 8 Banks × 24 (192)",
         "goto": "mpk_presets"
       },
       {
@@ -96,15 +96,15 @@
     "layout": "1col",
     "items": [
       {
-        "label": "K1 · Drum Reverb (Snare & Cymbals)",
-        "popup": "🎛️ K1 (Top 1) — Drum Reverb\n• Sends reverb (CC 91) to live drums, percussion loops & [P] presets (Ch 9, 16–24), independent from Keys Reverb K5."
+        "label": "K1 · Drum Reverb (Group 1, 0=OFF)",
+        "popup": "🎛️ K1 (Top 1) — Drum Reverb (Group 1)\n• Independent from K5 (0 = true 0% dry, 127 = max). Controls reverb on drum loops, [P] presets & Atom S3 (Ch 16–31) + CC 91."
       },
       {
         "label": "K2 · Drum Pitch (-12 to +12 st)",
         "popup": "🎛️ K2 (Top 2) — Drum Pitch\n• Continuous pitch tuning (-12 to +12 semitones) across all drum channels, from deep 808 sub to high jungle."
       },
       {
-        "label": "K3 · Tempo (30–210 BPM, 1 BPM step)",
+        "label": "K3 · Tempo (30–240 BPM, 1 BPM step)",
         "popup": "🎛️ K3 (Top 3) — Looper & Preset Tempo\n• Exact 1 BPM steps centered on active tempo (120 BPM default). Rescales active loops smoothly without drift."
       },
       {
@@ -112,8 +112,8 @@
         "popup": "🎛️ K4 (Top 4) — Drum Volume\n• PLAYING: scales live drums + drum loops proportionally down to 0%.\n• ARMED/OVERDUB: freezes prior layers to set new layer balance."
       },
       {
-        "label": "K5 · Keys Reverb (Room & Level)",
-        "popup": "🎛️ K5 (Bottom 1) — Keys Reverb\n• Controls cathedral room size & reverb send (CC 91) on live keys (Ch 0) and melodic loop tracks."
+        "label": "K5 · Keys Reverb (Independent CC 91)",
+        "popup": "🎛️ K5 (Bottom 1) — Keys Reverb\n• Controls reverb send (CC 91) on live keys (Ch 0) and melodic loop tracks, independent from Drum Reverb K1."
       },
       {
         "label": "K6 · Keys Chorus (Stereo Width)",
@@ -164,40 +164,36 @@
     "layout": "1col",
     "items": [
       {
-        "label": "Pad 1 · Sustain (Tap: Latch / Hold: Pedal)",
+        "label": "P1 · Sustain (Tap: Latch / Hold: Pedal)",
         "popup": "🎹 Pad 1 — Sustain (CC 64)\n• Tap (<0.45s): Toggles Sustain ON/OFF (stays on).\n• Hold (≥0.45s): Momentary damper pedal (turns OFF when you release)."
       },
       {
-        "label": "Pad 2 · Glide (Tap: Latch / Hold: Moment.)",
+        "label": "P2 · Glide (Tap: Latch / Hold: Moment.)",
         "popup": "🎹 Pad 2 — Portamento / Glide\n• Tap (<0.45s): Toggles smooth pitch slide ON/OFF.\n• Hold (≥0.45s): Momentary glide active only while held."
       },
       {
-        "label": "Pad 3 · Harmonic Fifth (Tap: +7 st)",
+        "label": "P3 · Harmonic Fifth (Tap: +7 st)",
         "popup": "🎹 Pad 3 — Harmonic Fifth (+7 st)\n• Tap: Toggles instant power chords, doubling every note you play with its perfect fifth (+7 semitones)."
       },
       {
-        "label": "Pad 4 · Reverb Kill (Hold: Mute Reverb)",
+        "label": "P4 · Reverb Kill (Hold: Mute Reverb)",
         "popup": "🔇 Pad 4 — Reverb Kill\n• Hold: Mutes all keyboard reverb while held for an instant dry sound.\n• Release: Restores K5 reverb immediately."
       },
       {
-        "label": "Pad 5 · Chorus Boost (Hold: Extra Width)",
-        "popup": "🌊 Pad 5 — Chorus Splash\n• Hold: Injects wide spatial chorus boost while held.\n• Release: Returns smoothly to your K6 chorus setting."
+        "label": "P5 · 🎹 Keys Select (1x Next · 2x Prev · 3x Rand · Hold: 24 Keys)",
+        "popup": "🎹 Pad 5 — Keys Selector\n• 1x/2x/3x Tap: Next / Prev / Random in active set (1–24).\n• Hold (≥0.45s): 24-key direct select (hold or 5s latched)."
       },
       {
-        "label": "Pad 6 · ◀ Prev Sound (Hold: Prev Set)",
-        "popup": "◀ Pad 6 — Previous Sound / Set\n• Tap (<0.45s): Previous instrument in active set (1–24).\n• Hold (≥0.45s): Previous melodic set (1–8) with audio preview."
+        "label": "P6 · 🥁 Drums Select (1x Next · 2x Prev · 3x Rand · Hold: 16 Keys)",
+        "popup": "🥁 Pad 6 — Drum Kit Selector\n• 1x/2x/3x Tap: Next / Prev / Random kit (1–16).\n• Hold (≥0.45s): 16-key direct select (hold or 5s latched)."
       },
       {
-        "label": "Pad 7 · Next Sound ▶ (Hold: Next Set)",
-        "popup": "▶ Pad 7 — Next Sound / Set\n• Tap (<0.45s): Next instrument in active set (1–24).\n• Hold (≥0.45s): Next melodic set (1–8) with audio preview."
+        "label": "P7 · 🔁 Presets Select (1x Next · 2x Prev · 3x Rand · Hold: 24 Keys)",
+        "popup": "🔁 Pad 7 — Preset Selector\n• 1x/2x/3x Tap: Next / Prev / Random in active bank (1–24).\n• Hold (≥0.45s): 24-key direct select (hold or 5s latched)."
       },
       {
-        "label": "Pad 8 · 🛑 Panic (Tap: Instant Stop All)",
-        "popup": "🛑 Pad 8 — Total Panic (Instant)\n• Tap: Cuts all notes & reverb immediately, stops [S] Songs & [P] Preset, and pauses Looper without erasing tracks."
-      },
-      {
-        "label": "🎹 Pads 6+7 · 24-Key Picker (Hold: 1.5s)",
-        "popup": "🎹 Pads 6+7 — 24-Key Picker\n• Hold both 1.5s: Use the 24 piano keys to audition & pick any sound in the active Set (5s window, +3s per key)."
+        "label": "P8 · 🛑 Panic / Resume (Tap: Stop All · 2nd: Resume)",
+        "popup": "🛑 Pad 8 — Panic / Resume (Instant)\n• 1st Tap: Cuts notes & reverb, stops [P]/[S], pauses Looper (keeps tracks).\n• 2nd Tap: Resumes everything as before."
       },
       {
         "label": "🟢 Switch to CC Bank B (System)",
@@ -212,35 +208,35 @@
     "layout": "1col",
     "items": [
       {
-        "label": "Pad 1 · Full Key Vol (Tap: Fixed 127)",
+        "label": "P1 · Full Key Vol (Tap: Fixed 127)",
         "popup": "🔊 CC Bank B · Pad 1 (Instant)\n• Tap: Toggles fixed maximum key velocity (127) vs natural dynamic touch curve (2 woodblock ticks)."
       },
       {
-        "label": "Pad 2 · Performance Lock (Tap: Lock UI)",
+        "label": "P2 · Performance Lock (Tap: Lock UI)",
         "popup": "🔒 CC Bank B · Pad 2 (Instant)\n• Tap: Locks [K..S] & CC Bank B menus and mutes UI chimes for live stage safety. Tap Pad 2 again to unlock."
       },
       {
-        "label": "Pad 3 · Arp Sync BPM (Tap: Auto-BPM)",
+        "label": "P3 · Arp Sync BPM (Tap: Auto-BPM)",
         "popup": "⏱ CC Bank B · Pad 3 (Instant)\n• Tap: Toggles automatic Looper BPM detection when playing 8+ hardware Arpeggiator notes."
       },
       {
-        "label": "Pad 4 · Session Record (Tap: REC / STOP)",
+        "label": "P4 · Session Record (Tap: REC / STOP)",
         "popup": "🎙️ CC Bank B · Pad 4 (Instant)\n• Tap: Starts/stops full audio+MIDI session recording (.flac, .mp3, .json, .mid) & sends MP3 to Telegram."
       },
       {
-        "label": "Pad 5 · Equalize Volumes (Hold: 0.45s)",
-        "popup": "🎚️ CC Bank B · Pad 5\n• Hold: 0.45s — Resets active [S] Songs + Looper tracks (or Looper + Preset) to 100% balanced volume."
+        "label": "P5 · 🎚️ Auto-Mix (Hold: 0.45s)",
+        "popup": "🎚️ CC Bank B · Pad 5 — Auto-Mix\n• Hold 0.45s: Resets all loop/preset ratios to 1.0 and sets a balanced mix (Keys 100%, Drums & Presets 55%) until you move K4/K8."
       },
       {
-        "label": "Pad 6 · Reset FX Only (Hold: 0.45s)",
+        "label": "P6 · Reset FX Only (Hold: 0.45s)",
         "popup": "✨ CC Bank B · Pad 6\n• Hold: 0.45s — Resets Reverb, Chorus, Drum Pitch, Sustain, Glide & +5th without stopping playback."
       },
       {
-        "label": "Pad 7 · Re-Roll All [R] (Hold: 0.45s)",
+        "label": "P7 · Re-Roll All [R] (Hold: 0.45s)",
         "popup": "🎲 CC Bank B · Pad 7\n• Hold: 0.45s — Regenerates all 16 [R] random slots with fresh Keyboard + Drum Kit combinations."
       },
       {
-        "label": "Pad 8 · Factory Reset (Hold: 1.5s)",
+        "label": "P8 · Factory Reset (Hold: 1.5s)",
         "popup": "♻️ CC Bank B · Pad 8\n• Hold: 1.5s — Clears 8 Looper tracks, stops [P] & [S] (keeps saved disk files), restores Piano Set 4 & 120 BPM."
       },
       {
@@ -256,31 +252,31 @@
     "layout": "1col",
     "items": [
       {
-        "label": "Pad 1 · Rec / Overdub (Hold: 0.45s)",
+        "label": "P1 · Rec / Overdub (Hold: 0.45s)",
         "popup": "🔴 [L] + Pad 1 — Record & Overdub\n• Hold: 0.45s arms Rec (IDLE) or Overdub (PLAYING; in PAUSED records solo w/ click).\n• Tap in REC: closes free take.\n• Hold: 1.5s resets Free Mode."
       },
       {
-        "label": "Bars 1–8 · Keep [L] Held + Tap Pad 1–8",
+        "label": "Bars 1–8 · Keep [L] Held + Tap P1–P8",
         "popup": "📏 Fixed 1–8 Bars Selection\n• Right after [L]+Pad 1 tick, keep [L] held and Tap: Pad 1–8 for 1–8 bars (plays N wood clicks & auto-closes).\n• Hold: 1.5s locks bar length."
       },
       {
-        "label": "Pad 2 · Re-Voice Track (Hold: 0.45s / 1.5s)",
+        "label": "P2 · Re-Voice Track (Hold: 0.45s / 1.5s)",
         "popup": "🎨 [L] + Pad 2 — Targeted Re-Voice\n• Hold: 0.45s+release auditions new sounds on last track (keep [L] + Tap: P5–8 picks tracks, P4=All).\n• Hold: 1.5s locks new voices."
       },
       {
-        "label": "Pad 3 · Metronome (0.45s) / Bake (1.5s)",
+        "label": "P3 · Metronome (0.45s) / Bake (1.5s)",
         "popup": "💾 [L] + Pad 3 — Click / Bake Song\n• Hold: 0.45s+release toggles Metronome.\n• Hold: 1.5s bakes unmuted tracks to [S] Songs (release [L]=free slot; +Pad 1–8=target slot)."
       },
       {
-        "label": "Pad 4 · Play/Pause (0.45s) / Clear (1.5s)",
+        "label": "P4 · Play/Pause (0.45s) / Clear (1.5s)",
         "popup": "⏯ [L] + Pad 4 — Transport & Clear All\n• Hold: 0.45s+release toggles global Play / Pause.\n• Hold: 1.5s clears all 8 tracks ([P] Preset keeps playing)."
       },
       {
-        "label": "Pads 5–8 (Bank A) · Tracks 1–4 Mute/Del",
+        "label": "P5–P8 (Bank A) · Tracks 1–4 Mute/Del",
         "popup": "🎚️ [L] + Pads 5–8 (Bank A = Tracks 1–4)\n• Hold: 0.45s+release Mutes / Unmutes that track.\n• Hold: 1.5s deletes only that track."
       },
       {
-        "label": "Pads 5–8 (Bank B) · Tracks 5–8 Mute/Del",
+        "label": "P5–P8 (Bank B) · Tracks 5–8 Mute/Del",
         "popup": "🎚️ [L] + Pads 5–8 (Bank B = Tracks 5–8)\n• Hold: 0.45s+release Mutes / Unmutes that track.\n• Hold: 1.5s deletes only that track."
       }
     ],
@@ -288,40 +284,40 @@
     "back_label": "🔙 MPK Menu"
   },
   "mpk_presets": {
-    "title": "📻 <b>MPK Mini — 16 Beat Presets ([P] D#)</b>",
+    "title": "📻 <b>MPK Mini — [P] Presets (8 Banks × 24 = 192)</b>",
     "layout": "1col",
     "items": [
       {
-        "label": "Pad 1 · A: Lo-Fi (76) | B: Tekno (150)",
-        "popup": "📻 [P] (D#) + Pad 1 (Hold: 0.45s)\n• Bank A: Lo-Fi Chill (76 BPM)\n• Bank B: Tribe Tekno (150 BPM)\n• Repeat [P]+Pad to stop; K3 adjusts BPM."
+        "label": "P1 · ⚡ Electrónica / Tekno (24)",
+        "popup": "⚡ [P] + Pad 1 — Electrónica / Tekno (24 presets)\n• Tap active bank again to Stop.\n• CC Bank A Pad 7: 1x Next · 2x Prev · 3x Rand · Hold (0.45s) + 24 keys."
       },
       {
-        "label": "Pad 2 · A: Boom-Bap (88) | B: Rumba (102)",
-        "popup": "📻 [P] (D#) + Pad 2 (Hold: 0.45s)\n• Bank A: 90s Boom-Bap Hip-Hop (88 BPM)\n• Bank B: Rumba Catalana / Flamenca (102 BPM)"
+        "label": "P2 · 🪩 House / Disco (24)",
+        "popup": "🪩 [P] + Pad 2 — House / Disco (24 presets)\n• Tap active bank again to Stop.\n• CC Bank A Pad 7: 1x Next · 2x Prev · 3x Rand · Hold (0.45s) + 24 keys."
       },
       {
-        "label": "Pad 3 · A: Trap 808 (138) | B: Bulerías (180)",
-        "popup": "📻 [P] (D#) + Pad 3 (Hold: 0.45s)\n• Bank A: Trap 808 Rolls (138 BPM)\n• Bank B: Bulerías Compás (180 BPM)"
+        "label": "P3 · 🔥 Reggaeton / Dembow (24)",
+        "popup": "🔥 [P] + Pad 3 — Reggaeton / Dembow (24 presets)\n• Tap active bank again to Stop.\n• CC Bank A Pad 7: 1x Next · 2x Prev · 3x Rand · Hold (0.45s) + 24 keys."
       },
       {
-        "label": "Pad 4 · A: House (124) | B: Dembow (95)",
-        "popup": "📻 [P] (D#) + Pad 4 (Hold: 0.45s)\n• Bank A: Deep House 4x4 (124 BPM)\n• Bank B: Reggaeton Dembow (95 BPM)"
+        "label": "P4 · 🎤 Hip-Hop / Trap (24)",
+        "popup": "🎤 [P] + Pad 4 — Hip-Hop / Trap (24 presets)\n• Tap active bank again to Stop.\n• CC Bank A Pad 7: 1x Next · 2x Prev · 3x Rand · Hold (0.45s) + 24 keys."
       },
       {
-        "label": "Pad 5 · A: Pop/Rock (104) | B: DnB (174)",
-        "popup": "📻 [P] (D#) + Pad 5 (Hold: 0.45s)\n• Bank A: Pop / Indie Rock (104 BPM)\n• Bank B: Liquid Drum & Bass (174 BPM)"
+        "label": "P5 · 🎸 Funk / Soul (24)",
+        "popup": "🎸 [P] + Pad 5 — Funk / Soul (24 presets)\n• Tap active bank again to Stop.\n• CC Bank A Pad 7: 1x Next · 2x Prev · 3x Rand · Hold (0.45s) + 24 keys."
       },
       {
-        "label": "Pad 6 · A: Neo-Soul (94) | B: Bossa (128)",
-        "popup": "📻 [P] (D#) + Pad 6 (Hold: 0.45s)\n• Bank A: Dilla Neo-Soul Pocket (94 BPM)\n• Bank B: Brazilian Bossa Nova (128 BPM)"
+        "label": "P6 · 🥁 Rock / Pop (24)",
+        "popup": "🥁 [P] + Pad 6 — Rock / Pop (24 presets)\n• Tap active bank again to Stop.\n• CC Bank A Pad 7: 1x Next · 2x Prev · 3x Rand · Hold (0.45s) + 24 keys."
       },
       {
-        "label": "Pad 7 · A: Jazz (118) | B: Synthwave (115)",
-        "popup": "📻 [P] (D#) + Pad 7 (Hold: 0.45s)\n• Bank A: Jazz Ride Swing (118 BPM)\n• Bank B: 80s Retro Synthwave (115 BPM)"
+        "label": "P7 · 🌴 Latin / Brasil (24)",
+        "popup": "🌴 [P] + Pad 7 — Latin / Brasil (24 presets)\n• Tap active bank again to Stop.\n• CC Bank A Pad 7: 1x Next · 2x Prev · 3x Rand · Hold (0.45s) + 24 keys."
       },
       {
-        "label": "Pad 8 · A: Afrobeat (108) | B: Micro (122)",
-        "popup": "📻 [P] (D#) + Pad 8 (Hold: 0.45s)\n• Bank A: Afrobeat Poly-Groove (108 BPM)\n• Bank B: Minimal Microhouse (122 BPM)"
+        "label": "P8 · 💃 Flamenco (24)",
+        "popup": "💃 [P] + Pad 8 — Flamenco (24 presets)\n• Tap active bank again to Stop.\n• CC Bank A Pad 7: 1x Next · 2x Prev · 3x Rand · Hold (0.45s) + 24 keys."
       }
     ],
     "back": "mpk_root",
@@ -372,15 +368,15 @@
     "layout": "1col",
     "items": [
       {
-        "label": "Recall Slot · Hold [R] E + Pad 1–8 (0.45s)",
+        "label": "Recall Slot · Hold [R] E + P1–P8 (0.45s)",
         "popup": "🎲 Load Saved Random Slot\n• Hold [R] (E) + Pad 1–8 for 0.45s (1 wood tick): loads that slot's saved Keyboard Sound + Drum Kit pair (Bank A: 1–8, Bank B: 9–16)."
       },
       {
-        "label": "Re-Roll Slot · Hold [R] E + Pad 1–8 (1.5s)",
+        "label": "Re-Roll Slot · Hold [R] E + P1–P8 (1.5s)",
         "popup": "🎰 Re-Roll Single Slot\n• Hold [R] (E) + Pad 1–8 for 1.5s (3 rising wood ticks): picks a brand-new random Keyboard (1/192) + Drum Kit (1/16) in that slot."
       },
       {
-        "label": "Re-Roll All 16 · CC Bank B Pad 7 (Hold: 0.45s)",
+        "label": "Re-Roll All 16 · CC Bank B P7 (Hold: 0.45s)",
         "popup": "🔄 Refresh Entire [R] Bank\n• In CC Bank B (green LED, no key), Hold: Pad 7 for 0.45s to regenerate all 16 random slots at once."
       },
       {
@@ -400,36 +396,36 @@
         "goto": "mpk_pads"
       },
       {
-        "label": "Pad 1 · A: Acoustic (0) | B: Room Rock (8)",
-        "popup": "🥁 [D] (C#) + Pad 1 (Hold: 0.45s)\n• Bank A: Standard Acoustic Drum Kit (0)\n• Bank B: Room Rock & Gated Kit (8)"
+        "label": "P1 · A: Black Pearl (Real) | B: Red Zeppelin (Real)",
+        "popup": "🥁 [D] (C#) + Pad 1 (Hold: 0.45s)\n• Bank A: Black Pearl 4pc (AVL Real Samples SF2)\n• Bank B: Red Zeppelin Rock (AVL Real Samples SF2)"
       },
       {
-        "label": "Pad 2 · A: 909 Dance (24) | B: TR-808 (25)",
+        "label": "P2 · A: 909 Dance (24) | B: TR-808 (25)",
         "popup": "🥁 [D] (C#) + Pad 2 (Hold: 0.45s)\n• Bank A: Electronic 909 Dance Kit (24)\n• Bank B: Roland TR-808 Classic Trap (25)"
       },
       {
-        "label": "Pad 3 · A: Jazz Kit (32) | B: Brushes (40)",
-        "popup": "🥁 [D] (C#) + Pad 3 (Hold: 0.45s)\n• Bank A: Acoustic Jazz Sticks (32)\n• Bank B: Brush Drum Kit Escobillas (40)"
+        "label": "P3 · A: Blonde Bop Jazz | B: Brushes (40)",
+        "popup": "🥁 [D] (C#) + Pad 3 (Hold: 0.45s)\n• Bank A: Blonde Bop Jazz (AVL Real Samples SF2)\n• Bank B: Brush Drum Kit Escobillas (40)"
       },
       {
-        "label": "Pad 4 · A: Orchestra | B: Taiko & Gongs",
-        "popup": "🥁 [D] (C#) + Pad 4 (Hold: 0.45s)\n• Bank A: Orchestra Timpani & Percussion\n• Bank B: Cinematic Taiko & Asian Gongs"
+        "label": "P4 · A: Orchestra | B: FX, Laser & Funky (16 FX)",
+        "popup": "🥁 [D] (C#) + Pad 4 (Hold: 0.45s)\n• Bank A: Orchestra Timpani & Percussion\n• Bank B: FX, Laser & Funky Sampler (16 custom FX)"
       },
       {
-        "label": "Pad 5 · A: Afro Djembe | B: Cubano Batá",
-        "popup": "🥁 [D] (C#) + Pad 5 (Hold: 0.45s)\n• Bank A: Afro-Tribal Djembe & Dunun\n• Bank B: Afro-Cuban Batá & Shakers"
+        "label": "P5 · A: Dub/Reggae FX | B: Buskman's Perc (Real)",
+        "popup": "🥁 [D] (C#) + Pad 5 (Hold: 0.45s)\n• Bank A: Dub / Reggae FX & Funk Hits (16 custom FX)\n• Bank B: Buskman's Street Perc (AVL Real Samples)"
       },
       {
-        "label": "Pad 6 · A: Asian Taiko | B: Derbake & Riq",
-        "popup": "🥁 [D] (C#) + Pad 6 (Hold: 0.45s)\n• Bank A: East Asian Taiko & Temple Bells\n• Bank B: Middle Eastern Derbake & Riq"
+        "label": "P6 · A: Asian Taiko | B: 8-Bit Chiptune (16 FX)",
+        "popup": "🥁 [D] (C#) + Pad 6 (Hold: 0.45s)\n• Bank A: East Asian Taiko & Temple Bells\n• Bank B: 8-Bit / Chiptune Retro Kit (16 custom FX)"
       },
       {
-        "label": "Pad 7 · A: Salsa Congas | B: Samba Cuíca",
+        "label": "P7 · A: Salsa Congas | B: Samba Cuíca",
         "popup": "🥁 [D] (C#) + Pad 7 (Hold: 0.45s)\n• Bank A: Latin Salsa Congas & Timbales\n• Bank B: Carnaval Samba, Whistles & Cuíca"
       },
       {
-        "label": "Pad 8 · A: Flamenco Cajón | B: Castañuelas",
-        "popup": "🥁 [D] (C#) + Pad 8 (Hold: 0.45s)\n• Bank A: Flamenco Cajón & Palmas 1\n• Bank B: Flamenco Castañuelas & Taconeo 2"
+        "label": "P8 · A: Flamenco Cajón | B: Industrial FM (16 FX)",
+        "popup": "🥁 [D] (C#) + Pad 8 (Hold: 0.45s)\n• Bank A: Flamenco Cajón & Palmas 1\n• Bank B: Industrial / Glitch / FM Perc (16 custom FX)"
       }
     ],
     "back": "mpk_root",
@@ -448,7 +444,7 @@
         "popup": "🎲 [S] (F) + Pad 1–8 (Hold: 1.5s)\n• Triple wood tick: loads a random saved song from disk library (patterns/) into that pad slot."
       },
       {
-        "label": "Bake from Looper · Hold [L] D + Pad 3 (1.5s)",
+        "label": "Bake from Looper · Hold [L] D + P3 (1.5s)",
         "popup": "💾 Bake Active Loop ([L] + Pad 3, Hold: 1.5s)\n• Saves unmuted Looper tracks + polyrhythms + FX to disk without clearing Looper. Release [L]=free slot; +P1–8=pick slot."
       },
       {
@@ -465,7 +461,7 @@
     "items": [
       {
         "label": "Universal Timing Rule (0s / 0.45s / 1.5s)",
-        "popup": "⏱ 3 Timing Levels\n• Tap (0s): CC A 1–5/8, CC B 1–4, close REC.\n• Hold: 0.45s: All [K..S] menus (1 tick + release), CC B 5–7.\n• Hold: 1.5s: Delete/Clear/Bake/Random/Reset."
+        "popup": "⏱ 3 Timing Levels\n• Tap (0s): CC A 1–4/8, P5–7 (1x/2x/3x), CC B 1–4, close REC.\n• Hold: 0.45s: [K..S] menus, CC A P5–7 key pick, CC B 5–7.\n• Hold: 1.5s: Delete/Clear/Bake/Random/Reset."
       },
       {
         "label": "Record 4-Bar Overdub over 2-Bar Loop",
@@ -481,7 +477,7 @@
       },
       {
         "label": "Stop Everything Without Losing My Loop",
-        "popup": "🛑 Safe Stage Stop\n• In CC Bank A, Tap: Pad 8 (Panic): cuts all notes/reverb & stops [S] Songs immediately while keeping your loop safe in PAUSED."
+        "popup": "🛑 Safe Stage Stop & Resume\n• CC Bank A Tap: Pad 8 (Panic): cuts notes/reverb & stops [P]/[S], pausing Looper safely. Tap Pad 8 again to Resume everything."
       },
       {
         "label": "Mix Different Volumes per Loop Layer",
@@ -497,7 +493,7 @@
   },
   "apc_root": {
     "title": "🎛️ <b>Akai APC40 mkII</b>",
-    "layout": "2col",
+    "layout": "1col",
     "items": [
       {
         "label": "🎛️ 8 Modes (M1–M8)",
@@ -697,7 +693,7 @@
   },
   "pad_root": {
     "title": "✨ <b>Apple Magic Trackpad 2</b>",
-    "layout": "2col",
+    "layout": "1col",
     "items": [
       {
         "label": "🖐️ Gestures & Corners",
